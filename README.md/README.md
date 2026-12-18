@@ -103,13 +103,6 @@ Les faux documents sont dans `tests/` (marqués « DOCUMENT FICTIF - TEST »).
 - [Vidéo 1 : démonstration du workflow](https://drive.google.com/file/d/1e7i0k61y8ZVECQr8HGIpJP_4SKKJPYHb/view?usp=sharing)
 - [Vidéo 2 : améliorations (agent de cohérence et agent de rédaction)](https://drive.google.com/file/d/1EHUjfDW4fkl3WQSWEYpQ60meiEqaDSHw/view?usp=sharing)
 - [Vidéo 3 : enregistrement complémentaire](https://drive.google.com/file/d/1VhUBhcejZgdDJ1qPCm357gIAcYVwM_3O/view?usp=sharing)
-## Captures d'écran
-
-![Workflow n8n](captures/01-workflow.png)
-![Exécutions](captures/02-executions.png)
-![Google Sheet](captures/03-google-sheet.png)
-![Mail dossier complet](captures/04-email-complet.png)
-![Mail pièces manquantes](captures/05-email-incomplet.png)
 
 ## Structure du dépôt
 

@@ -2,7 +2,7 @@
 
 Workflow n8n qui reçoit les dossiers d'inscription par e-mail, lit et classe les pièces jointes avec l'IA (Google Gemini), vérifie que le dossier est complet et cohérent, l'enregistre dans Google Sheets et répond automatiquement à l'étudiant.
 
-**Auteur :** [Ton nom complet] · **Établissement :** [Nom de ton établissement] · **Année :** 2026
+**Auteur : may jomni · **Établissement :ENSTAB · **Année :2026
 
 ---
 
@@ -98,6 +98,11 @@ Les faux documents sont dans `tests/` (marqués « DOCUMENT FICTIF - TEST »).
 
 **Résultats :** les tests 1 à 3 ont été validés, y compris le mélange d'images et de PDF. [Complète ici les résultats des tests 4 et 5.]
 
+## Vidéos de démonstration
+
+- [Vidéo 1 : démonstration du workflow](https://drive.google.com/file/d/1e7i0k61y8ZVECQr8HGIpJP_4SKKJPYHb/view?usp=sharing)
+- [Vidéo 2 : améliorations (agent de cohérence et agent de rédaction)](https://drive.google.com/file/d/1EHUjfDW4fkl3WQSWEYpQ60meiEqaDSHw/view?usp=sharing)
+- [Vidéo 3 : enregistrement complémentaire](https://drive.google.com/file/d/1VhUBhcejZgdDJ1qPCm357gIAcYVwM_3O/view?usp=sharing)
 ## Captures d'écran
 
 ![Workflow n8n](captures/01-workflow.png)

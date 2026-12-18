@@ -1,0 +1,634 @@
+{
+  "name": "Inscriptions universitaires",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "subject:Inscription"
+        },
+        "options": {
+          "downloadAttachments": true
+        }
+      },
+      "id": "f314658b-26d2-49c9-bc86-67dc95466cb3",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "fyTrBnijOa6J2hv5",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const resultats = [];\n\nfor (const item of $input.all()) {\n  const binaires = item.binary || {};\n  for (const cle of Object.keys(binaires)) {\n    resultats.push({\n      json: {\n        expediteur: item.json.from?.value?.[0]?.address || \"\",\n        objet: item.json.subject || \"\",\n        fichier: cle\n      },\n      binary: { data: binaires[cle] }\n    });\n  }\n}\n\nreturn resultats;"
+      },
+      "id": "6aaf42d9-f9d7-4148-a82b-2aaa1df9d366",
+      "name": "Code in JavaScript",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.5 Flash-Lite"
+        },
+        "text": "Tu es un agent de classification de documents universitaires.\nAnalyse ce document et réponds UNIQUEMENT en JSON valide, sans texte autour et sans balises ```.\n\n{\n  \"type_document\": \"CIN | releve_notes | photo | attestation | autre\",\n  \"nom\": \"\",\n  \"numero\": \"\",\n  \"date\": \"\",\n  \"lisible\": true\n}\n\nDéfinitions :\n- CIN : carte d'identité nationale (nom, numéro, date de naissance).\n- releve_notes : tableau de matières avec notes ou moyennes.\n- photo : photo d'identité seule, sans texte officiel.\n- attestation : attestation de réussite, d'inscription ou de scolarité.\n- autre : tout le reste (recette, facture, proposition de projet, etc.).\n\nRègles :\n- nom : recopie le nom complet de l'étudiant tel qu'il apparaît sur le document. Laisse vide pour une photo, ou si tu ne le vois pas.\n- numero : numéro de la CIN ou numéro d'étudiant, sinon vide.\n- date : au format AAAA-MM-JJ si possible, sinon vide.\n- lisible : false si le document est flou, coupé ou illisible.\n- N'invente jamais une information absente du document.",
+        "inputType": "binary",
+        "options": {}
+      },
+      "id": "816c8842-75b3-4b15-a907-590d73c3b67c",
+      "name": "Analyze an image",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        704,
+        -144
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "hEMrQGNspwRzPnBI",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9b4ec1b1-ce77-4f52-a5fb-b0de4892ef44",
+              "leftValue": "={{ $binary.data.mimeType }}",
+              "rightValue": "image/",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        496,
+        0
+      ],
+      "id": "d5664b16-3645-44fc-b77f-809d7199f2f8",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "resource": "document",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.5 Flash Lite"
+        },
+        "text": "Tu es un agent de classification de documents universitaires.\nAnalyse ce document et réponds UNIQUEMENT en JSON valide, sans texte autour et sans balises ```.\n\n{\n  \"type_document\": \"CIN | releve_notes | photo | attestation | autre\",\n  \"nom\": \"\",\n  \"numero\": \"\",\n  \"date\": \"\",\n  \"lisible\": true\n}\n\nDéfinitions :\n- CIN : carte d'identité nationale (nom, numéro, date de naissance).\n- releve_notes : tableau de matières avec notes ou moyennes.\n- photo : photo d'identité seule, sans texte officiel.\n- attestation : attestation de réussite, d'inscription ou de scolarité.\n- autre : tout le reste (recette, facture, proposition de projet, etc.).\n\nRègles :\n- nom : recopie le nom complet de l'étudiant tel qu'il apparaît sur le document. Laisse vide pour une photo, ou si tu ne le vois pas.\n- numero : numéro de la CIN ou numéro d'étudiant, sinon vide.\n- date : au format AAAA-MM-JJ si possible, sinon vide.\n- lisible : false si le document est flou, coupé ou illisible.\n- N'invente jamais une information absente du document.",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        704,
+        144
+      ],
+      "id": "6df27a95-8617-4117-9f70-63cde3256c14",
+      "name": "Analyze document",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "hEMrQGNspwRzPnBI",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        960,
+        -32
+      ],
+      "id": "2cd1b7aa-a62e-448d-ac9f-c46cf94bee34",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item => {\n  let texte = item.json.content?.parts?.[0]?.text || item.json.text || \"\";\n  texte = texte.replace(/```json|```/g, \"\").trim();\n  let data;\n  try {\n    data = JSON.parse(texte);\n  } catch (e) {\n    data = { type_document: \"autre\", lisible: false, erreur: \"JSON invalide\" };\n  }\n  return { json: data };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        -32
+      ],
+      "id": "09d972fa-6d9d-43eb-936d-3a476ed3df83",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const requises = [\"CIN\", \"releve_notes\", \"photo\", \"attestation\"];\nconst items = $input.all().map(i => i.json);\nconst trouvees = items.map(i => i.type_document);\nconst manquantes = requises.filter(r => !trouvees.includes(r));\nconst mail = $('Gmail Trigger').first().json;\n\n// Normalise un nom : minuscules, sans accents, mots triés\nconst normaliser = s => (s || \"\").toString().toLowerCase()\n  .normalize(\"NFD\").replace(/[\\u0300-\\u036f]/g, \"\")\n  .replace(/[^a-z\\s]/g, \"\").split(/\\s+/).filter(Boolean).sort().join(\" \");\n\nconst docsAvecNom = items.filter(i =>\n  [\"CIN\", \"releve_notes\", \"attestation\"].includes(i.type_document) && i.nom);\nconst noms = [...new Set(docsAvecNom.map(i => normaliser(i.nom)))];\nconst incoherent = noms.length > 1;\nconst nomEtudiant = (items.find(i => i.type_document === \"CIN\") || {}).nom\n  || docsAvecNom[0]?.nom || \"\";\n\nlet statut = \"Incomplet\";\nif (manquantes.length === 0) statut = incoherent ? \"À vérifier\" : \"Complet\";\n\nreturn [{\n  json: {\n    expediteur: mail.from?.value?.[0]?.address || \"\",\n    objet: mail.subject || \"\",\n    nom: nomEtudiant,\n    pieces_trouvees: trouvees.join(\", \"),\n    manquantes: manquantes,\n    pieces_manquantes: manquantes.join(\", \"),\n    noms_detectes: docsAvecNom.map(i => `${i.type_document}: ${i.nom}`).join(\" | \"),\n    statut: statut\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1408,
+        -32
+      ],
+      "id": "48b3b245-d31a-4b0a-97f9-8bd82d703452",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "91c6fa49-bf0a-4f18-b0db-cde842750e92",
+              "leftValue": "={{ $('Code in JavaScript2').item.json.statut }}",
+              "rightValue": "Complet",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2208,
+        -32
+      ],
+      "id": "c3a353d5-25d5-45ad-b4c4-24c06147a0da",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1GxcT0_jid_MFTdwE-WE63V38R-_59XLDrt7RP-qbUBA",
+          "mode": "list",
+          "cachedResultName": "Inscriptions",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GxcT0_jid_MFTdwE-WE63V38R-_59XLDrt7RP-qbUBA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Dossiers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GxcT0_jid_MFTdwE-WE63V38R-_59XLDrt7RP-qbUBA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nom": "={{ $('Code in JavaScript2').item.json.nom }}",
+            "email": "={{ $('Code in JavaScript2').item.json.expediteur }}",
+            "date": "={{ $now.toFormat('yyyy-MM-dd') }}",
+            "statut": "={{ $('Code in JavaScript2').item.json.statut }}",
+            "pieces_trouvees": "={{ $('Code in JavaScript2').item.json.pieces_trouvees }}",
+            "pieces_manquantes": "={{ $('Code in JavaScript2').item.json.pieces_manquantes }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nom",
+              "displayName": "nom",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "statut",
+              "displayName": "statut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pieces_trouvees",
+              "displayName": "pieces_trouvees",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pieces_manquantes",
+              "displayName": "pieces_manquantes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1632,
+        -32
+      ],
+      "id": "776e7707-9fd3-4e21-a78a-073cb2715752",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "geC33gWRD4ITKkeg",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "fa692d48-1974-4d12-9afa-829d69ef89ee",
+              "leftValue": "={{ $('Code in JavaScript2').item.json.statut }}\n",
+              "rightValue": "À vérifier",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2432,
+        112
+      ],
+      "id": "287a1853-9071-4e41-9660-5fd5947d588f",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Code in JavaScript2').item.json.expediteur }}",
+        "subject": "Votre dossier est complet",
+        "emailType": "text",
+        "message": "={{ $('Rédiger réponse').item.json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2432,
+        -128
+      ],
+      "id": "b8defe9c-3fd6-46b1-9117-da28e13d5c95",
+      "name": "Mail dossier complet",
+      "webhookId": "6c078897-5cba-4218-9325-038720b100bd",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "fyTrBnijOa6J2hv5",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "may.jomni@enstab.ucar.tn",
+        "subject": "Dossier à vérifier manuellement",
+        "emailType": "text",
+        "message": "=Bonjour,  Le dossier de {{ $('Code in JavaScript2').item.json.expediteur }} contient les 4 pièces, mais les noms ne correspondent pas :  {{ $('Code in JavaScript2').item.json.noms_detectes }}  Merci de vérifier manuellement.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2752,
+        -64
+      ],
+      "id": "f59f2d60-1cda-44fa-aa72-5c987fa0f693",
+      "name": "Mail à vérifier",
+      "webhookId": "8cf87f7f-35d9-41cb-9365-54dc43e8233e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "fyTrBnijOa6J2hv5",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Code in JavaScript2').item.json.expediteur }}",
+        "subject": "Votre dossier : pièces manquantes",
+        "emailType": "text",
+        "message": "={{ $('Rédiger réponse').item.json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2768,
+        224
+      ],
+      "id": "57d051e8-638e-4003-8104-f3f82bda9755",
+      "name": "Mail pièces manquantes",
+      "webhookId": "01d6b5d8-2d85-4932-b044-4fbce42eb0a0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "fyTrBnijOa6J2hv5",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1792,
+        176
+      ],
+      "id": "78fba3fe-5627-4df3-93ce-9ee9ddd13d38",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "hEMrQGNspwRzPnBI",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tu es le secrétariat d'une université. Rédige un email court, poli et en texte brut (sans markdown).\nÉcris dans la langue du message de l'étudiant : français par défaut, arabe si son message est en arabe.\n\nDonnées (n'invente rien) :\n- Nom de l'étudiant : {{ $('Code in JavaScript2').item.json.nom }}\n- Statut du dossier : {{ $('Code in JavaScript2').item.json.statut }}\n- Pièces manquantes : {{ $('Code in JavaScript2').item.json.pieces_manquantes }}\n- Message de l'étudiant : {{ $('Gmail Trigger').first().json.text || $('Gmail Trigger').first().json.snippet }}\n\nRègles :\n- Si le statut est Complet : confirme que le dossier est complet et que le secrétariat reviendra vers lui.\n- Si le statut est Incomplet : liste uniquement les pièces manquantes et demande de les renvoyer en répondant à ce mail.\n- Si le nom est vide, commence par \"Bonjour,\".\n- Signe : Le secrétariat virtuel.\n- Réponds uniquement avec le corps de l'email, sans objet ni commentaire.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1856,
+        -32
+      ],
+      "id": "5961f6e5-46e5-4838-b174-50d487327575",
+      "name": "Rédiger réponse"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Analyze document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze document": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Rédiger réponse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Mail dossier complet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Mail à vérifier",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mail pièces manquantes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Rédiger réponse",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rédiger réponse": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "322493fd-5614-4512-bd22-b93ede933f75",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2df5868341025d7f8002643b540cb878a990a93d1d214372cbf1c9c51f3f3594"
+  },
+  "nodeGroups": [],
+  "id": "Arc9ZkRGGmUVvZEV",
+  "tags": []
+}
